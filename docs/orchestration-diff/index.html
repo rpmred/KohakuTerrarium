@@ -87,12 +87,94 @@
 
     nav.topnav {
       display: flex;
-      gap: 20px;
+      gap: 8px;
       font-size: 13px;
     }
 
-    nav.topnav a { color: var(--muted); }
-    nav.topnav a:hover { color: var(--text); text-decoration: none; }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gap);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .callout strong { color: var(--text); }
+
+    .retro-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .phase-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--exceeds);
+      margin-bottom: 6px;
+    }
+
+    .phase-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    .phase-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .phase-card li { margin-bottom: 6px; }
+    .phase-card li:last-child { margin-bottom: 0; }
 
     .hero {
       padding: 64px 0 40px;
@@ -370,7 +452,6 @@
 
     @media (max-width: 640px) {
       .hero { padding: 40px 0 28px; }
-      nav.topnav { display: none; }
       .search-input { width: 100%; }
     }
   </style>
@@ -382,15 +463,15 @@
         <span class="brand-dot" aria-hidden="true"></span>
         <span>Jetski × KohakuTerrarium</span>
       </div>
-      <nav class="topnav" aria-label="Primary">
-        <a href="#architecture">Architecture</a>
-        <a href="#matrix">Capability Diff</a>
-        <a href="#gaps">Remaining Gaps</a>
+      <nav class="topnav" role="tablist" aria-label="Primary Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="diff" type="button">Go vs. KT Diff</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="plan" type="button">Wiring &amp; Kotlin Parity Plan</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
+    <div id="tab-diff" class="tab-panel active" role="tabpanel">
     <section class="hero">
       <div class="eyebrow">Orchestration Engineering Audit · Commit b4a17caca</div>
       <h1>Jetski (<code>gg/orchestrator</code>) vs. Upgraded KohakuTerrarium</h1>
@@ -520,6 +601,205 @@
         </div>
       </div>
     </section>
+    </div>
+
+    <div id="tab-plan" class="tab-panel" role="tabpanel">
+      <section class="hero">
+        <div class="eyebrow">Architecture Review &amp; Roadmap · Ready for Feedback</div>
+        <h1>Wiring Gaps Plan &amp; Kotlin / Android Parity Blueprint</h1>
+        <p class="hero-sub">
+          Root-cause retrospective on the 4 initial wiring gaps, a concrete plan to close them in KohakuTerrarium, a benchmark of the top 3 Android/Kotlin agentic platforms (Koog, Google ML Kit Agent API + AppFunctions + Firebase AI Logic, Embabel), and a 4-phase KMP parity architecture.
+        </p>
+        <div class="callout">
+          <strong>Working-tree status:</strong> Draft implementations for the 4 Python wiring gaps sit uncommitted in the local tree (<code>abb_store.py</code>, <code>board_sync/</code>, <code>judge.py</code>, <code>api/routes/orchestration.py</code>, <code>cli/swarm.py</code>). No further source edits will be made until you review this plan and decide whether to keep/test or revert those drafts.
+        </div>
+      </section>
+
+      <section>
+        <h2>1. Why the 4 Wiring Gaps Were Missed Initially</h2>
+        <p class="section-desc">
+          An honest accounting of why the first pass (<code>b4a17caca</code>) delivered the full core orchestration engine (2,682 tests) while leaving 4 outer-layer integrations open.
+        </p>
+        <div class="retro-list">
+          <div class="gap-card">
+            <h3>1. Single-Pass Domain Compression</h3>
+            <p>Prioritized closing every core domain gap from <code>gg/orchestrator</code> + binary spec (fenced leases, <code>@mention</code> wakeups, fact graph, git worktrees, Battle Mode, dual witness gates, PolicyGuardian) as self-contained libraries before threading them into HTTP/CLI surfaces.</p>
+          </div>
+          <div class="gap-card">
+            <h3>2. Guard-Test Conservatism</h3>
+            <p>KT enforces strict <code>test_dep_graph_lint.py</code>, <code>test_prompt_budget.py</code>, and <code>test_tool_doc_shape.py</code> gates. Avoiding edits to <code>core/controller/</code>, <code>llm/</code>, <code>api/app.py</code>, and <code>cli/commands.py</code> kept the first pass low-risk, leaving orchestration unattached to outer layers.</p>
+          </div>
+          <div class="gap-card">
+            <h3>3. In-Process Board Assumption</h3>
+            <p>Built <code>MemoryBoardStore</code> and durable <code>FileBoardStore</code> for single-host reliability, deferring the HTTP <code>abbstore</code> wire adapter needed for multi-machine standing fleets (<code>outbox.sh</code> or remote KT hosts).</p>
+          </div>
+          <div class="gap-card">
+            <h3>4. Un-Instantiated Pluggable Seams</h3>
+            <p><code>PolicyGuardianPlugin</code> exposed a pluggable <code>JudgeCallback</code> and <code>AdminControls</code> modeled <code>GatewayPolicy</code>/<code>TieredModelConfig</code>, without shipping a default <code>BackgroundModel</code> judge or <code>llm/</code> config override helper.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>2. Plan to Close the 4 Python Wiring Gaps</h2>
+        <p class="section-desc">
+          Target files, contracts, and real-collaborator verification tests required to bring KohakuTerrarium Python to 100% transport and runtime parity with Jetski Go.
+        </p>
+        <div class="diff-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 20%">Wiring Gap</th>
+                <th style="width: 24%">Target Surface</th>
+                <th style="width: 34%">Design &amp; Invariants</th>
+                <th style="width: 22%">Verification Plan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="cap-name">Gap 1: HTTP/WS &amp; CLI</div></td>
+                <td><code>api/routes/orchestration.py</code>, <code>cli/swarm.py</code>, <code>cli/parser/swarm.py</code></td>
+                <td>Mount <code>/api/orchestration</code> CRUD for swarms, workers, model switch, kills, messages, fenced tasks, facts, and 1-use invites. Add <code>kt swarm &lt;init|status|add|kill|post|read|invite|fleet-plist&gt;</code> emitting <code>0600</code> macOS <code>launchd</code> plists.</td>
+                <td>FastAPI <code>TestClient</code> end-to-end HTTP suite + CLI parser &amp; command integration tests.</td>
+              </tr>
+              <tr>
+                <td><div class="cap-name">Gap 2: Remote ABB Board</div></td>
+                <td><code>terrarium/orchestration/abb_store.py</code></td>
+                <td>Async <code>httpx</code> client for ABB protocol (<code>/post</code> with <code>[kind]</code> + persisted <code>idem</code>, <code>/read</code> with <code>0600</code> cursors, <code>/task</code>, <code>/claim</code>, <code>/renew</code>, <code>/note</code> 32KB cap, <code>/done</code>, <code>/release</code>, <code>/block</code>, <code>/invite</code>, <code>/join</code>, <code>/grant</code>, 50s <code>/events</code>) + <code>choose_board_backend()</code>.</td>
+                <td>Real local ASGI HTTP test server verifying all endpoints and refusal-code mapping (<code>no_grant</code>, <code>none_ready</code>, <code>not_holder</code>).</td>
+              </tr>
+              <tr>
+                <td><div class="cap-name">Gap 3: Controller Hooks</div></td>
+                <td><code>builtins/plugins/board_sync/plugin.py</code></td>
+                <td>Implement via KT plugin layer (never hardcoded in <code>core/controller</code>): <code>pre_llm_call</code> injects/withdraws <code>boardLagNudge</code> slip; <code>contribute_termination_check()</code> implements <code>ParkGuardStopHook</code>; <code>clone_agent_history()</code> supports <code>fork_from</code>.</td>
+                <td>Real <code>PluginContext</code> lifecycle tests for slip injection, withdrawal at 0 unread, and coordinator park veto.</td>
+              </tr>
+              <tr>
+                <td><div class="cap-name">Gap 4: LLM Judge &amp; Gateway</div></td>
+                <td><code>policy_guardian/judge.py</code>, <code>AdminControls.apply_to_llm_config()</code></td>
+                <td>Fail-closed <code>make_llm_judge(llm)</code> approving ONLY explicit leading <code>ALLOW</code> (ambiguity/errors fail closed). Wire <code>GatewayPolicy</code> (<code>base_url</code>, headers, mTLS certs) + <code>tiered_models</code> into KT LLM config dicts.</td>
+                <td><code>ScriptedLLM</code> judge suite (ALLOW, DENY, ambiguous, raising) + gateway override unit tests.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>3. Top 3 Android &amp; Kotlin Agentic Platforms Benchmark</h2>
+        <p class="section-desc">
+          Comparison of the three leading Kotlin/Android agentic ecosystems (2025–2026) and the specific architectural decisions worth pulling into our Kotlin parity design.
+        </p>
+        <div class="diff-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 20%">Platform</th>
+                <th style="width: 18%">Target &amp; Pattern</th>
+                <th style="width: 34%">Standout Architecture Decisions</th>
+                <th style="width: 28%">Missing vs. Jetski / KT</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="cap-name">1. JetBrains Koog</div>
+                  <span class="status-pill status-parity">KMP Native</span>
+                </td>
+                <td>Android, iOS, JVM, Wasm, JS · Typed Strategy Graph DSL (<code>strategy&lt;In, Out&gt;</code>)</td>
+                <td><strong>Full state-machine persistence</strong> across mobile kills; <code>RollbackToolRegistry</code> reversing tool side effects; native <strong>A2A + MCP</strong>; mid-strategy model/tool switching; edge history compression; OpenTelemetry / Langfuse / Weave.</td>
+                <td>No shared multi-swarm board with fenced task leases, no best-of-N Battle Mode in git worktrees, no deterministic A–M PolicyGuardian fastpath or dual witness gates.</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="cap-name">2. Google Android Agentic Stack</div>
+                  <span class="status-pill status-exceeds">Android OS</span>
+                </td>
+                <td>ML Kit GenAI Agent API + <code>AppFunctions</code> + Firebase AI Logic / ADK</td>
+                <td><strong>On-device Gemini Nano (AICore)</strong> with prefix caching &amp; structured outputs; <code>@AppFunctionDeclaration</code> (Android OS MCP) with <code>EXECUTE_APP_FUNCTIONS</code> sandboxing; keyless hybrid routing via Firebase App Check.</td>
+                <td>Single-device / Gemini-centric; no multi-swarm peer coordination board, no fenced work stealing, no enterprise multi-provider gateway pinning, no Battle Mode.</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="cap-name">3. Embabel (+ LangChain4j)</div>
+                  <span class="status-pill status-gap">JVM / Spring</span>
+                </td>
+                <td>Kotlin/JVM · Deterministic <strong>GOAP</strong> + OODA Re-Planning Loop</td>
+                <td>Typed domain models (Kotlin data classes) with action preconditions &amp; effects; <strong>deterministic non-LLM planner</strong> computes action chains and re-plans after every step; native A2A + MCP + Spring DI.</td>
+                <td>JVM/Spring backend-only (not KMP/Android); lacks mobile persistence, worktree isolation, and deterministic security vetting fastpath.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>4. Architectural Learnings Pulled Into Our Design</h2>
+        <div class="retro-list">
+          <div class="gap-card">
+            <h3>Koog → Reversible Checkpoints</h3>
+            <p>Pair Jetski’s irreversibility guard with Koog’s <code>RollbackToolRegistry</code> and full state-machine checkpointing (board cursor + active lease fence + plan node) so killed Android workers resume at the exact node.</p>
+          </div>
+          <div class="gap-card">
+            <h3>Koog &amp; Embabel → A2A Bridge</h3>
+            <p>Expose <code>BoardStore</code> leased tasks over the <strong>Agent2Agent (A2A)</strong> protocol alongside MCP so external Koog, Embabel, and ADK agents can claim and settle tasks on our shared board.</p>
+          </div>
+          <div class="gap-card">
+            <h3>Android Stack → Typed Tools &amp; Hybrid Tiers</h3>
+            <p>Expose mobile board/task tools via compile-time sandboxed <code>@AppFunctionDeclaration</code>. Map <code>ModelTier.FLASH_LITE</code> to on-device Gemini Nano / LiteRT-LM and escalate <code>FLASH</code>/<code>PRO</code> to gateway/cloud under <code>AdminControls</code>.</p>
+          </div>
+          <div class="gap-card">
+            <h3>Embabel → Deterministic Fact-Driven Planning</h3>
+            <p>Compute stage advancement (<code>Implement → Gate1(Tests) → Gate2(Witness) → Promote</code>) deterministically from verified <code>BoardFact</code> preconditions instead of letting an LLM self-report completion.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>5. 4-Phase Kotlin / Android Parity Plan (<code>kt-orchestration-kmp</code>)</h2>
+        <p class="section-desc">
+          Target stack: Kotlin 2.1+ Multiplatform (<code>commonMain</code>, <code>androidMain</code>, <code>jvmMain</code>), <code>kotlinx.coroutines</code>, <code>kotlinx.serialization</code>, and Ktor Client.
+        </p>
+        <div class="phase-grid">
+          <div class="phase-card">
+            <div class="phase-kicker">Phase 1 · commonMain</div>
+            <h3>Board, Leases &amp; Swarm Core</h3>
+            <ul>
+              <li>Port <code>MemoryBoardStore</code>, <code>FileBoardStore</code>, and <code>AbbBoardStore</code> (Ktor Client) with <code>SharedFlow</code> zero-polling <code>waitForMessages</code>.</li>
+              <li>Port fenced task leases, <code>BoardFact</code> witness graph, 1-use invites, and <code>SwarmManager</code> ownership/sharding/model-switch rules.</li>
+              <li>Port <code>StandingMemberRunner</code> with structured-concurrency <code>ttl/3</code> renewal, instant kill <code>Job.cancel()</code>, and graceful drain.</li>
+            </ul>
+          </div>
+          <div class="phase-card">
+            <div class="phase-kicker">Phase 2 · Koog + Embabel</div>
+            <h3>Strategy Graph, GOAP &amp; Gates</h3>
+            <ul>
+              <li>Typed <code>strategy&lt;In, Out&gt;</code> DSL with serializable node checkpoints (Room/SQLite on Android, atomic JSON on JVM).</li>
+              <li><code>RollbackToolRegistry</code> compensating actions paired with <code>WitnessGateEngine</code> (Gate 1 SHA-256 + Gate 2 <code>witness != author</code>).</li>
+              <li>Deterministic GOAP-lite stage progression driven by verified <code>BoardFact</code> preconditions.</li>
+            </ul>
+          </div>
+          <div class="phase-card">
+            <div class="phase-kicker">Phase 3 · androidMain</div>
+            <h3>PolicyGuardian &amp; Android Runtime</h3>
+            <ul>
+              <li>Port A–M <code>DeterministicFastpath</code>, fail-closed budget (200), fail-closed judge, and <code>AdminControls</code>.</li>
+              <li>Hybrid tier routing: <code>FLASH_LITE</code> → ML Kit GenAI Agent API / LiteRT-LM; <code>FLASH</code>/<code>PRO</code> → Ktor Gateway / Firebase AI Logic.</li>
+              <li><code>@AppFunctionDeclaration</code> tool bindings, <code>WorkManager</code> <code>CoroutineWorker</code> with <code>onStopped()</code> lease drain, encrypted DataStore state.</li>
+            </ul>
+          </div>
+          <div class="phase-card">
+            <div class="phase-kicker">Phase 4 · jvmMain &amp; Interop</div>
+            <h3>Worktrees, Battle Mode &amp; A2A</h3>
+            <ul>
+              <li>Implement <code>WorktreeManager</code> and <code>BattleRunner</code> on <code>jvmMain</code> (gracefully gated off on Android where no git CLI exists).</li>
+              <li>Add A2A task bridge and Ktor MCP client so Jetski Go, KT Python, and Kotlin/Android agents collaborate on one board.</li>
+              <li>Verify with KMP <code>runTest</code> suites + real physical Android device / LimRun instrumented tests (never local emulator).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="container">
@@ -780,6 +1060,36 @@
       query = e.target.value;
       render();
     });
+
+    const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+    const tabPanels = {
+      diff: document.getElementById("tab-diff"),
+      plan: document.getElementById("tab-plan")
+    };
+
+    function setTab(tabName, updateHash) {
+      const target = tabPanels[tabName] ? tabName : "diff";
+      tabButtons.forEach((btn) => {
+        const active = btn.dataset.tab === target;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      Object.entries(tabPanels).forEach(([name, el]) => {
+        el.classList.toggle("active", name === target);
+      });
+      if (updateHash) {
+        history.replaceState(null, "", target === "plan" ? "#plan" : "#diff");
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab, true));
+    });
+
+    if (window.location.hash === "#plan") {
+      setTab("plan", false);
+    }
 
     render();
   </script>
