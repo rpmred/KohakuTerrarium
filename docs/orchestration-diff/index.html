@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orchestration Diff — Jetski vs. KohakuTerrarium</title>
+  <meta name="description" content="Subsystem-by-subsystem engineering comparison of Jetski (gg/orchestrator) and KohakuTerrarium's upgraded multi-swarm orchestration stack." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0e11;
+      --surface: #13161b;
+      --surface-2: #191d24;
+      --border: #252b35;
+      --border-strong: #353d4b;
+      --text: #eef1f6;
+      --muted: #98a2b3;
+      --subtle: #6b7688;
+      --exceeds: #34d399;
+      --exceeds-bg: rgba(52, 211, 153, 0.11);
+      --parity: #60a5fa;
+      --parity-bg: rgba(96, 165, 250, 0.12);
+      --gap: #f59e0b;
+      --gap-bg: rgba(245, 158, 11, 0.12);
+      --accent: #e2e8f0;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Instrument Serif", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--parity); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 14, 17, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--exceeds);
+    }
+
+    nav.topnav {
+      display: flex;
+      gap: 20px;
+      font-size: 13px;
+    }
+
+    nav.topnav a { color: var(--muted); }
+    nav.topnav a:hover { color: var(--text); text-decoration: none; }
+
+    .hero {
+      padding: 64px 0 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--exceeds);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(38px, 5vw, 56px);
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      max-width: 840px;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 0 32px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 26px;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    section {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type { border-bottom: none; }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      margin: 0 0 24px;
+      max-width: 740px;
+    }
+
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      overflow-x: auto;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--surface-2);
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    .search-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      min-width: 240px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--parity);
+    }
+
+    .subsystem-block {
+      margin-bottom: 32px;
+    }
+
+    .subsystem-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .subsystem-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .subsystem-count {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    .diff-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 720px;
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--subtle);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 13.5px;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .cap-name {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-exceeds { background: var(--exceeds-bg); color: var(--exceeds); }
+    .status-parity { background: var(--parity-bg); color: var(--parity); }
+    .status-gap { background: var(--gap-bg); color: var(--gap); }
+
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #d9e2ec;
+    }
+
+    .gaps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .gap-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .gap-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+
+    .gap-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      padding: 36px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: none;
+    }
+
+    footer {
+      padding: 36px 0 56px;
+      color: var(--subtle);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 40px 0 28px; }
+      nav.topnav { display: none; }
+      .search-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Jetski × KohakuTerrarium</span>
+      </div>
+      <nav class="topnav" aria-label="Primary">
+        <a href="#architecture">Architecture</a>
+        <a href="#matrix">Capability Diff</a>
+        <a href="#gaps">Remaining Gaps</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Orchestration Engineering Audit · Commit b4a17caca</div>
+      <h1>Jetski (<code>gg/orchestrator</code>) vs. Upgraded KohakuTerrarium</h1>
+      <p class="hero-sub">
+        A factual, subsystem-by-subsystem comparison of the Go multi-swarm runtime and recovered Jetski binary spec against KohakuTerrarium’s new <code>terrarium/orchestration</code>, <code>PolicyGuardianPlugin</code>, and <code>compose.battle</code> stack.
+      </p>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-val">5</div>
+          <div class="metric-label">Orchestration Subsystems Audited</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">18</div>
+          <div class="metric-label">Capability Dimensions Compared</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">7 / 7</div>
+          <div class="metric-label">Jetski Fleet-Ledger Gaps Closed</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">4</div>
+          <div class="metric-label">Remaining Wiring Gaps Open</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">2,682</div>
+          <div class="metric-label">Automated Tests Passing</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>Three-Layer Stack Comparison</h2>
+      <p class="section-desc">
+        Both systems move multi-agent coordination off private context windows onto a shared board with exclusive fenced leases, isolated workspaces, and independent witness verification.
+      </p>
+      <div class="diagram-box">
+        <svg viewBox="0 0 980 260" width="100%" role="img" aria-label="Three-layer orchestration stack comparison between Jetski and KohakuTerrarium">
+          <defs>
+            <style>
+              .box-title { font: 600 13px Inter, sans-serif; fill: #eef1f6; }
+              .box-sub { font: 400 11.5px "JetBrains Mono", monospace; fill: #98a2b3; }
+              .col-head { font: 600 12px "JetBrains Mono", monospace; fill: #6b7688; letter-spacing: 0.08em; }
+              .layer-lbl { font: 600 11px "JetBrains Mono", monospace; fill: #34d399; }
+            </style>
+          </defs>
+
+          <text x="150" y="22" class="col-head">JETSKI (gg/orchestrator + SPEC)</text>
+          <text x="580" y="22" class="col-head">KOHAKUTERRARIUM (UPGRADED)</text>
+
+          <!-- Layer 3: Gates & Governance -->
+          <text x="8" y="66" class="layer-lbl">GATES &amp;</text>
+          <text x="8" y="81" class="layer-lbl">POLICY</text>
+          <rect x="150" y="38" width="380" height="58" rx="8" fill="#191d24" stroke="#353d4b" />
+          <text x="166" y="61" class="box-title">PlanExecutor · PolicyGuardian · AdminControls</text>
+          <text x="166" y="81" class="box-sub">fastpath A-M · budget=200 · Battle Mode (spec only)</text>
+
+          <rect x="580" y="38" width="390" height="58" rx="8" fill="#191d24" stroke="#34d399" />
+          <text x="596" y="61" class="box-title">WitnessGateEngine · BattleRunner · PolicyGuardianPlugin</text>
+          <text x="596" y="81" class="box-sub">SHA-256 Gate1 + witness!=author Gate2 · compose.battle · AdminControls</text>
+
+          <!-- Layer 2: Swarm & Workspaces -->
+          <text x="8" y="138" class="layer-lbl">SWARM &amp;</text>
+          <text x="8" y="153" class="layer-lbl">ISOLATION</text>
+          <rect x="150" y="110" width="380" height="58" rx="8" fill="#191d24" stroke="#353d4b" />
+          <text x="166" y="133" class="box-title">Subagent Hub · Standing Member · launchd</text>
+          <text x="166" y="153" class="box-sub">Workspace enum only · RPCs (not bound as agent tools)</text>
+
+          <rect x="580" y="110" width="390" height="58" rx="8" fill="#191d24" stroke="#34d399" />
+          <text x="596" y="133" class="box-title">SwarmManager · StandingMemberRunner · WorktreeManager</text>
+          <text x="596" y="153" class="box-sub">Real git worktrees · 6 BaseTools · Dynamic Terrarium Graphs + Drives</text>
+
+          <!-- Layer 1: Shared Board -->
+          <text x="8" y="210" class="layer-lbl">SHARED</text>
+          <text x="8" y="225" class="layer-lbl">BOARD</text>
+          <rect x="150" y="182" width="380" height="58" rx="8" fill="#191d24" stroke="#353d4b" />
+          <text x="166" y="205" class="box-title">Memory Board + ABB HTTP Client (outbox.sh)</text>
+          <text x="166" y="225" class="box-sub">Fenced leases · 1-use invites · ANY-of labels · flat log</text>
+
+          <rect x="580" y="182" width="390" height="58" rx="8" fill="#191d24" stroke="#60a5fa" />
+          <text x="596" y="205" class="box-title">MemoryBoardStore + FileBoardStore (board.jsonl)</text>
+          <text x="596" y="225" class="box-sub">@mention wakeups · fenced leases · Fact Graph · idempotent tasks</text>
+        </svg>
+      </div>
+    </section>
+
+    <section id="matrix">
+      <h2>Subsystem-by-Subsystem Differences</h2>
+      <p class="section-desc">
+        Filter by status or search any module, class, or invariant to inspect exact parity, upgrades, and remaining wiring gaps.
+      </p>
+
+      <div class="controls">
+        <div class="filter-group" role="tablist" aria-label="Filter differences by status">
+          <button class="filter-btn active" data-filter="all" type="button">All (18)</button>
+          <button class="filter-btn" data-filter="exceeds" type="button">KT Exceeds Go (9)</button>
+          <button class="filter-btn" data-filter="parity" type="button">Full Parity (2)</button>
+          <button class="filter-btn" data-filter="gap" type="button">Remaining Diff (7)</button>
+        </div>
+        <input id="search" class="search-input" type="search" placeholder="Filter capabilities, classes, files…" aria-label="Search capabilities" />
+      </div>
+
+      <div id="subsystems-root"></div>
+      <div id="empty-state" class="empty-state">No capability rows match your current filter.</div>
+    </section>
+
+    <section id="gaps">
+      <h2>4 Remaining Wiring Gaps</h2>
+      <p class="section-desc">
+        Core orchestration semantics are implemented and tested in Python; these four surface integrations remain open if full transport/runtime parity is desired next.
+      </p>
+      <div class="gaps-grid">
+        <div class="gap-card">
+          <h3>1. HTTP / WS &amp; CLI Surface</h3>
+          <p>Expose <code>SwarmManager</code>, <code>BoardStore</code>, <code>BattleRunner</code>, <code>WitnessGateEngine</code>, and <code>AdminControls</code> via <code>api/routes/sessions_v2/</code>, <code>kt swarm</code> commands, and a <code>launchd</code>/<code>systemd</code> standing-member installer.</p>
+        </div>
+        <div class="gap-card">
+          <h3>2. Remote Board Adapter (<code>abbstore</code>)</h3>
+          <p>Add an HTTP board adapter implementing <code>MemoryBoardStore</code>’s contract for multi-machine <code>outbox.sh</code> or remote KT host synchronization.</p>
+        </div>
+        <div class="gap-card">
+          <h3>3. Controller Engine Hooks</h3>
+          <p>Auto-inject Jetski’s <code>boardLagNudge</code> slip and <code>ParkGuardStopHook</code> into <code>core/controller</code>, and wire automatic <code>SessionStore</code> history cloning for <code>fork_from</code>.</p>
+        </div>
+        <div class="gap-card">
+          <h3>4. Default LLM Judge &amp; Gateway</h3>
+          <p>Wire a default <code>BackgroundModel</code> judge callback into <code>PolicyGuardianPlugin</code> and apply <code>AdminControls.gateway</code> mTLS certs and <code>tiered_models</code> inside <code>kohakuterrarium.llm</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>Hosted on <code>orchestration.relay.stare.network</code></span>
+    <span>Branch: <code>rpmred/KohakuTerrarium@feat/jetski-orchestration-upgrade</code></span>
+  </footer>
+
+  <script>
+    const DATA = [
+      {
+        subsystem: "1. Shared Swarm Board & Messaging",
+        rows: [
+          {
+            capability: "Board Backend Seam",
+            status: "gap",
+            statusLabel: "Remaining Diff",
+            jetski: "<code>Memory</code>, <code>ABB</code> (<code>outbox.sh</code> HTTP client), and <code>Spanner</code> stub.",
+            kt: "<code>MemoryBoardStore</code> + atomic <code>FileBoardStore</code> (<code>board.jsonl</code> + <code>0600</code> <code>board_state.json</code>).",
+            diff: "KT has durable local file persistence; no HTTP <code>abbstore</code> client or Spanner backend yet."
+          },
+          {
+            capability: "Message Kinds & Rate Limit",
+            status: "parity",
+            statusLabel: "Full Parity",
+            jetski: "7 kinds (<code>decision/failure/review/stuck/quota/error/fyi</code>) + 60 posts/min limiter.",
+            kt: "8 kinds (adds <code>done</code>) + sliding-window 60 posts/min <code>RateLimiter</code>.",
+            diff: "Full parity plus explicit <code>done</code> completion kind."
+          },
+          {
+            capability: "Cursors, @Mentions & Wait",
+            status: "exceeds",
+            statusLabel: "KT Exceeds Go",
+            jetski: "Per-member <code>ReadHead</code> on home channel; <code>@mention</code> &amp; <code>swarm_wait</code> exist in binary spec only.",
+            kt: "Cross-channel <code>@name</code>, <code>@prefix</code>, <code>@#channel</code>, <code>@all</code> routing + zero-polling <code>wait_for_messages()</code> via <code>asyncio.Event</code>.",
+            diff: "Implemented and tested in KT; absent from <code>gg/orchestrator</code> Go code."
+          },
+          {
+            capability: "Controller Board Hooks",
+            status: "gap",
+            statusLabel: "Remaining Diff",
+            jetski: "Binary spec: <code>WaitCheckHook</code>, <code>HeadHook</code> (<code>boardLagNudge</code>), <code>ParkGuardStopHook</code>.",
+            kt: "Explicit <code>BoardReadTool</code> and <code>SwarmWaitTool</code>; not auto-injected into <code>Controller</code> turns.",
+            diff: "Automatic lag-nudge slips and lead park-guard stop hook are not yet wired into <code>core/controller</code>."
+          }
+        ]
+      },
+      {
+        subsystem: "2. Exclusive Leases, Fencing & Standing Fleet",
+        rows: [
+          {
+            capability: "Fenced Task Leases",
+            status: "exceeds",
+            statusLabel: "KT Exceeds Go",
+            jetski: "<code>abbstore.Client</code>: <code>MakeTask</code>, <code>Claim</code> (ANY-of labels), <code>Renew</code>, <code>Note</code> (32KB), <code>Done</code>, <code>Release</code>, <code>Block</code>.",
+            kt: "Full lifecycle + <code>reap_expired_leases()</code>, <code>unblock_task()</code>, <code>idempotency_key</code>, <code>match_all_labels</code>, persisted <code>failure_count</code>.",
+            diff: "KT closes Jetski ledger gaps #2 (ALL-of labels), #5 (persisted 3-fail block), and #6 (idempotent task creation)."
+          },
+          {
+            capability: "Standing Fleet Member Runner",
+            status: "exceeds",
+            statusLabel: "KT Exceeds Go",
+            jetski: "<code>member.Member</code> + <code>scripts/fleet_launchd.sh</code>; renew-cadence kill detection; body-only prompt.",
+            kt: "<code>StandingMemberRunner</code>: background renewal at <code>ttl/3</code>, instant kill-event preemption, prior notes injected, empty-answer guard, graceful drain.",
+            diff: "KT closes ledger gaps #3 (handoff notes) and #4 (instant kill cancel). Diff: no <code>launchd</code>/<code>systemd</code> installer yet."
+          },
+          {
+            capability: "1-Use Fleet Invites",
+            status: "gap",
+            statusLabel: "Remaining Diff",
+            jetski: "<code>InviteMember</code> RPC (<code>POST /invite</code>, 1-use, 24h TTL) + <code>Join</code>.",
+            kt: "<code>create_invite()</code> and <code>redeem_invite()</code> on <code>MemoryBoardStore</code> / <code>FileBoardStore</code>.",
+            diff: "Full domain parity; not yet exposed over FastAPI HTTP routes."
+          }
+        ]
+      },
+      {
+        subsystem: "3. Swarm Lifecycle, Ownership & Fact Graph",
+        rows: [
+          {
+            capability: "Member States, Sharding & Model Switch",
+            status: "exceeds",
+            statusLabel: "KT Exceeds Go",
+            jetski: "Binary spec: <code>waiting/working/stopped/killed</code>, <code>n</code>/<code>tasks</code> sharding, mid-run model switch, quota refusal, non-cascading kill.",
+            kt: "<code>SwarmManager</code> implements all states, <code>n</code>/<code>tasks</code>, group/<code>all</code> model switch, quota tracking, ownership ACL, and non-cascading permanent kill.",
+            diff: "Implemented in KT (spec-only in Go). Diff: <code>fork_from</code> delegates history cloning to <code>on_spawn</code> hook."
+          },
+          {
+            capability: "Shared Fact Graph & Witnessing",
+            status: "exceeds",
+            statusLabel: "KT Exceeds Go",
+            jetski: "Described in <code>gg/README.md</code>; not implemented in Go code.",
+            kt: "<code>assert_fact()</code>, <code>verify_fact()</code> (enforces <code>witness != author</code>), <code>query_facts()</code>, plus <code>BoardFactTool</code>.",
+            diff: "Fully implemented and tested in KT."
+          },
+          {
+            capability: "Agent-Facing Orchestration Tools",
+            status: "exceeds",
+            statusLabel: "KT Exceeds Go",
+            jetski: "Open gap (Directive 2): swarm/board operations are RPCs only, not bound in <code>Engine.Tools</code>.",
+            kt: "6 <code>BaseTool</code>s in <code>orchestration/tools.py</code>: <code>swarm_manage</code>, <code>board_post</code>, <code>board_read</code>, <code>swarm_wait</code>, <code>board_task</code>, <code>board_fact</code>.",
+            diff: "Directly callable by any KT agent via <code>orchestration_tools(swarm, actor)</code>."
+          },
+          {
+            capability: "Dynamic Graph Topology & Drives",
+            status: "parity",
+            statusLabel: "Full Parity",
+            jetski: "Flat board + subagent hub (<code>MaxAgents = 128</code>).",
+            kt: "Dynamic <code>Terrarium</code> graphs (auto-merge/auto-split, broadcast channels, <code>group_*</code> tools, SQLite <code>Drive</code> sidecar) + new <code>orchestration/</code>.",
+            diff: "KT retains its native dynamic-graph &amp; Drive runtime alongside the Jetski board layer."
+          }
+        ]
+      },
+      {
+        subsystem: "4. Git Worktrees, Battle Mode & Witness Gates",
+        rows: [
+          {
+            capability: "Git Worktree Isolation",
+            status: "exceeds",
+            statusLabel: "KT Exceeds Go",
+            jetski: "Go validates <code>Workspace</code> enum only; binary spec has <code>battleworkspace.gitForker</code> + path-rewriting proxy.",
+            kt: "<code>WorktreeManager</code>: <code>INHERIT/SHARE/BRANCH</code> provisioning, <code>diff</code>, tracked+untracked <code>tree_hash</code>, <code>promote</code> (4 strategies), <code>cleanup</code>.",
+            diff: "Real git worktree lifecycle in KT. Diff: no Google-internal CitC forker or automatic tool-arg path rewriter."
+          },
+          {
+            capability: "Battle Mode (Best-of-N Arms)",
+            status: "exceeds",
+            statusLabel: "KT Exceeds Go",
+            jetski: "Binary spec only (<code>StartBattleMode</code>, <code>EliminateBattleModeArm</code>, <code>EndBattleMode</code>); not in Go.",
+            kt: "<code>BattleRunner</code> + <code>compose.battle</code>: parallel worktree arms, mid-battle elimination, <code>TRAJECTORY_RUNNING</code> guard, judging, promotion, cleanup.",
+            diff: "Fully implemented and integrated into <code>kohakuterrarium.compose</code>."
+          },
+          {
+            capability: "Plan-Execute & Dual Witness Gates",
+            status: "exceeds",
+            statusLabel: "KT Exceeds Go",
+            jetski: "Go <code>planexecute.Executor</code> + binary spec Gate 1 (tests) &amp; Gate 2 (reviewers).",
+            kt: "<code>PlanExecutor</code> + <code>WitnessGateEngine</code>: real subprocess Gate 1 SHA-256 attestations + independent <code>reviewer != author</code> Gate 2 on exact same <code>tree_hash</code>.",
+            diff: "KT adds cryptographic Gate 1 digests and strict tree-drift invalidation."
+          }
+        ]
+      },
+      {
+        subsystem: "5. PolicyGuardian, Vetting & Admin Controls",
+        rows: [
+          {
+            capability: "Deterministic Fastpath Vetting",
+            status: "gap",
+            statusLabel: "Remaining Diff",
+            jetski: "A–M signals, quote-aware <code>ClassifyShell</code>, destruction/egress/tamper/download-exec/creds/<code>..</code> + 15+ granular read-only sub-vetters.",
+            kt: "<code>DeterministicFastpath</code>: full A–M taxonomy, <code>classify_shell</code>, <code>destruction_check</code>, <code>data_flow_check</code>, tamper/download-exec/creds/<code>..</code>/workspace checks.",
+            diff: "Core fastpath parity; KT omits the binary’s 15+ specialized read-only allowlist helpers (e.g. <code>nvidia-smi</code>, <code>apt-cache</code>)."
+          },
+          {
+            capability: "PolicyGuardian & Fail-Closed Judge",
+            status: "gap",
+            statusLabel: "Remaining Diff",
+            jetski: "Go <code>Guardian</code> (budget=200, fail-closed, MCP escalation) + binary <code>agi_control</code> monitors (<code>acsv</code>, <code>logprob</code>, <code>embedding</code>, CEL).",
+            kt: "<code>PolicyGuardianPlugin</code>: fail-closed budget (200), 0–10 severity prefilter, pluggable async judge (fail-closed when <code>None</code>), MCP/URL gates, <code>inherit_fork_policy</code>.",
+            diff: "Matches Go <code>Guardian</code>; no default <code>BackgroundModel</code> judge wired yet and no binary-only <code>logprob</code>/<code>embedding</code>/CEL monitors."
+          },
+          {
+            capability: "Admin Controls & Model Tiers",
+            status: "gap",
+            statusLabel: "Remaining Diff",
+            jetski: "<code>admin_controls.Settings</code> + <code>modelutils</code> (<code>inherit/flash_lite/flash/pro</code>) + <code>gateway</code> mTLS/catalog pinning.",
+            kt: "<code>AdminControls</code> + <code>ModelTier</code>/<code>TieredModelConfig</code>/<code>GatewayPolicy</code> + global <code>emergency_freeze</code>, <code>max_global_tokens</code>, and <code>GovernanceAuditEntry</code> log.",
+            diff: "KT adds global freeze/token caps/audit log; <code>kohakuterrarium.llm</code> does not yet auto-apply <code>GatewayPolicy</code> mTLS or catalog pinning."
+          },
+          {
+            capability: "RPC Control Plane & CLI",
+            status: "gap",
+            statusLabel: "Remaining Diff",
+            jetski: "Connect-JSON <code>LanguageServerService</code> (20 RPCs, CSRF token) + <code>jetskictl</code> CLI.",
+            kt: "Python API + <code>BaseTool</code>s; existing <code>api/routes/sessions_v2/</code> covers Drives &amp; topology.",
+            diff: "New <code>orchestration/</code> subsystem is not yet exposed via REST/WS routes or <code>kt swarm</code> CLI subcommands."
+          }
+        ]
+      }
+    ];
+
+    const root = document.getElementById("subsystems-root");
+    const emptyState = document.getElementById("empty-state");
+    const searchInput = document.getElementById("search");
+    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+
+    let activeFilter = "all";
+    let query = "";
+
+    function statusClass(status) {
+      if (status === "exceeds") return "status-exceeds";
+      if (status === "parity") return "status-parity";
+      return "status-gap";
+    }
+
+    function render() {
+      root.innerHTML = "";
+      const q = query.trim().toLowerCase();
+      let totalVisible = 0;
+
+      DATA.forEach((group) => {
+        const matched = group.rows.filter((row) => {
+          if (activeFilter !== "all" && row.status !== activeFilter) return false;
+          if (!q) return true;
+          const blob = `${group.subsystem} ${row.capability} ${row.jetski} ${row.kt} ${row.diff}`.toLowerCase();
+          return blob.includes(q);
+        });
+        if (!matched.length) return;
+        totalVisible += matched.length;
+
+        const block = document.createElement("div");
+        block.className = "subsystem-block";
+        block.innerHTML = `
+          <div class="subsystem-header">
+            <h3 class="subsystem-title">${group.subsystem}</h3>
+            <span class="subsystem-count">${matched.length} item${matched.length === 1 ? "" : "s"}</span>
+          </div>
+          <div class="diff-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 21%">Capability</th>
+                  <th style="width: 25%">Jetski (gg/orchestrator)</th>
+                  <th style="width: 27%">KohakuTerrarium</th>
+                  <th style="width: 27%">Difference</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${matched.map((r) => `
+                  <tr>
+                    <td>
+                      <div class="cap-name">${r.capability}</div>
+                      <span class="status-pill ${statusClass(r.status)}">${r.statusLabel}</span>
+                    </td>
+                    <td>${r.jetski}</td>
+                    <td>${r.kt}</td>
+                    <td>${r.diff}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        root.appendChild(block);
+      });
+
+      emptyState.style.display = totalVisible ? "none" : "block";
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        filterButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      query = e.target.value;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
