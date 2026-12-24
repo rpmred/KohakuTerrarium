@@ -176,6 +176,225 @@
     .phase-card li { margin-bottom: 6px; }
     .phase-card li:last-child { margin-bottom: 0; }
 
+    /* Inline feedback UI */
+    .fb-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .fb-trigger:hover {
+      border-color: var(--parity);
+      color: var(--text);
+      background: rgba(96, 165, 250, 0.08);
+    }
+
+    .fb-trigger.has-open {
+      border-color: var(--gap);
+      color: var(--gap);
+      background: var(--gap-bg);
+    }
+
+    .fb-trigger.has-addressed {
+      border-color: var(--exceeds);
+      color: var(--exceeds);
+      background: var(--exceeds-bg);
+    }
+
+    .fb-inline-drawer {
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      display: none;
+    }
+
+    .fb-inline-drawer.open { display: block; }
+
+    .fb-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .fb-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .fb-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--subtle);
+    }
+
+    .fb-item-body {
+      color: var(--text);
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    .fb-agent-reply {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-left: 2px solid var(--exceeds);
+      background: rgba(52, 211, 153, 0.06);
+      border-radius: 0 6px 6px 0;
+      font-size: 12.5px;
+      color: #d1fae5;
+      white-space: pre-wrap;
+    }
+
+    .fb-composer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fb-textarea {
+      width: 100%;
+      min-height: 68px;
+      resize: vertical;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      padding: 9px 11px;
+      border-radius: 8px;
+    }
+
+    .fb-textarea:focus {
+      outline: none;
+      border-color: var(--parity);
+    }
+
+    .fb-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fb-submit {
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .fb-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .fb-del-btn {
+      background: transparent;
+      border: none;
+      color: var(--subtle);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .fb-del-btn:hover { color: #f87171; }
+
+    .fb-error {
+      font-size: 12px;
+      color: #f87171;
+      margin: 0;
+    }
+
+    .inbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 40;
+      display: none;
+    }
+
+    .inbox-backdrop.open { display: block; }
+
+    .inbox-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 100vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border-strong);
+      z-index: 50;
+      padding: 20px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inbox-panel.open { display: flex; }
+
+    .inbox-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .inbox-header h2 {
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .inbox-jump {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .inbox-jump:hover { border-color: var(--parity); }
+
+    .inbox-sec {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--parity);
+      margin-bottom: 4px;
+    }
+
     .hero {
       padding: 64px 0 40px;
       border-bottom: 1px solid var(--border);
@@ -466,6 +685,7 @@
       <nav class="topnav" role="tablist" aria-label="Primary Views">
         <button class="tab-btn active" role="tab" aria-selected="true" data-tab="diff" type="button">Go vs. KT Diff</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="plan" type="button">Wiring &amp; Kotlin Parity Plan</button>
+        <button id="inbox-toggle" class="tab-btn" type="button">Feedback</button>
       </nav>
     </div>
   </header>
@@ -615,7 +835,7 @@
         </div>
       </section>
 
-      <section>
+      <section data-fb-section="plan-retro" data-fb-title="1. Why the 4 Wiring Gaps Were Missed Initially" data-fb-tab="plan">
         <h2>1. Why the 4 Wiring Gaps Were Missed Initially</h2>
         <p class="section-desc">
           An honest accounting of why the first pass (<code>b4a17caca</code>) delivered the full core orchestration engine (2,682 tests) while leaving 4 outer-layer integrations open.
@@ -640,7 +860,7 @@
         </div>
       </section>
 
-      <section>
+      <section data-fb-section="plan-python-gaps" data-fb-title="2. Plan to Close the 4 Python Wiring Gaps" data-fb-tab="plan">
         <h2>2. Plan to Close the 4 Python Wiring Gaps</h2>
         <p class="section-desc">
           Target files, contracts, and real-collaborator verification tests required to bring KohakuTerrarium Python to 100% transport and runtime parity with Jetski Go.
@@ -685,7 +905,7 @@
         </div>
       </section>
 
-      <section>
+      <section data-fb-section="plan-kotlin-bench" data-fb-title="3. Top 3 Android & Kotlin Agentic Platforms Benchmark" data-fb-tab="plan">
         <h2>3. Top 3 Android &amp; Kotlin Agentic Platforms Benchmark</h2>
         <p class="section-desc">
           Comparison of the three leading Kotlin/Android agentic ecosystems (2025–2026) and the specific architectural decisions worth pulling into our Kotlin parity design.
@@ -733,7 +953,7 @@
         </div>
       </section>
 
-      <section>
+      <section data-fb-section="plan-learnings" data-fb-title="4. Architectural Learnings Pulled Into Our Design" data-fb-tab="plan">
         <h2>4. Architectural Learnings Pulled Into Our Design</h2>
         <div class="retro-list">
           <div class="gap-card">
@@ -755,13 +975,13 @@
         </div>
       </section>
 
-      <section>
+      <section data-fb-section="plan-phases" data-fb-title="5. 4-Phase Kotlin / Android Parity Plan" data-fb-tab="plan">
         <h2>5. 4-Phase Kotlin / Android Parity Plan (<code>kt-orchestration-kmp</code>)</h2>
         <p class="section-desc">
           Target stack: Kotlin 2.1+ Multiplatform (<code>commonMain</code>, <code>androidMain</code>, <code>jvmMain</code>), <code>kotlinx.coroutines</code>, <code>kotlinx.serialization</code>, and Ktor Client.
         </p>
         <div class="phase-grid">
-          <div class="phase-card">
+          <div class="phase-card" data-fb-section="plan-phase-1" data-fb-title="Phase 1: Board, Leases & Swarm Core (commonMain)" data-fb-tab="plan">
             <div class="phase-kicker">Phase 1 · commonMain</div>
             <h3>Board, Leases &amp; Swarm Core</h3>
             <ul>
@@ -770,7 +990,7 @@
               <li>Port <code>StandingMemberRunner</code> with structured-concurrency <code>ttl/3</code> renewal, instant kill <code>Job.cancel()</code>, and graceful drain.</li>
             </ul>
           </div>
-          <div class="phase-card">
+          <div class="phase-card" data-fb-section="plan-phase-2" data-fb-title="Phase 2: Strategy Graph, GOAP & Gates" data-fb-tab="plan">
             <div class="phase-kicker">Phase 2 · Koog + Embabel</div>
             <h3>Strategy Graph, GOAP &amp; Gates</h3>
             <ul>
@@ -779,7 +999,7 @@
               <li>Deterministic GOAP-lite stage progression driven by verified <code>BoardFact</code> preconditions.</li>
             </ul>
           </div>
-          <div class="phase-card">
+          <div class="phase-card" data-fb-section="plan-phase-3" data-fb-title="Phase 3: PolicyGuardian & Android Runtime" data-fb-tab="plan">
             <div class="phase-kicker">Phase 3 · androidMain</div>
             <h3>PolicyGuardian &amp; Android Runtime</h3>
             <ul>
@@ -788,7 +1008,7 @@
               <li><code>@AppFunctionDeclaration</code> tool bindings, <code>WorkManager</code> <code>CoroutineWorker</code> with <code>onStopped()</code> lease drain, encrypted DataStore state.</li>
             </ul>
           </div>
-          <div class="phase-card">
+          <div class="phase-card" data-fb-section="plan-phase-4" data-fb-title="Phase 4: Worktrees, Battle Mode & A2A" data-fb-tab="plan">
             <div class="phase-kicker">Phase 4 · jvmMain &amp; Interop</div>
             <h3>Worktrees, Battle Mode &amp; A2A</h3>
             <ul>
@@ -801,6 +1021,19 @@
       </section>
     </div>
   </main>
+
+  <div id="inbox-backdrop" class="inbox-backdrop"></div>
+  <aside id="inbox-panel" class="inbox-panel" aria-label="Inline Feedback Inbox">
+    <div class="inbox-header">
+      <h2>Inline Feedback</h2>
+      <div style="display:flex;gap:8px;">
+        <button id="inbox-refresh" class="filter-btn" type="button">Refresh</button>
+        <button id="inbox-close" class="filter-btn" type="button">Close</button>
+      </div>
+    </div>
+    <p id="inbox-status" style="margin:0;font-size:12.5px;color:var(--muted);"></p>
+    <div id="inbox-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </aside>
 
   <footer class="container">
     <span>Hosted on <code>orchestration.relay.stare.network</code></span>
@@ -1027,7 +1260,9 @@
                 </tr>
               </thead>
               <tbody>
-                ${matched.map((r) => `
+                ${matched.map((r) => {
+                  const secId = `diff-${r.capability.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+                  return `
                   <tr>
                     <td>
                       <div class="cap-name">${r.capability}</div>
@@ -1035,9 +1270,10 @@
                     </td>
                     <td>${r.jetski}</td>
                     <td>${r.kt}</td>
-                    <td>${r.diff}</td>
+                    <td data-fb-section="${secId}" data-fb-title="${r.capability}" data-fb-tab="diff">${r.diff}</td>
                   </tr>
-                `).join("")}
+                `;
+                }).join("")}
               </tbody>
             </table>
           </div>
@@ -1053,12 +1289,448 @@
         activeFilter = btn.dataset.filter;
         filterButtons.forEach((b) => b.classList.toggle("active", b === btn));
         render();
+
+    /* ---- Live SQLite-backed Inline Feedback ---- */
+    const FEEDBACK_API = "https://feedback.relay.stare.network/api/feedback";
+    let feedbackItems = [];
+    const openDrawers = new Set();
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts * 1000);
+      return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function loadFeedback() {
+      const statusEl = document.getElementById("inbox-status");
+      try {
+        const res = await fetch(FEEDBACK_API, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        feedbackItems = Array.isArray(data.items) ? data.items : [];
+        if (statusEl) {
+          const openCount = feedbackItems.filter((i) => i.status === "open").length;
+          statusEl.textContent = `${feedbackItems.length} total · ${openCount} open`;
+        }
+        renderAllFeedbackWidgets();
+        renderInbox();
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `Feedback backend unavailable: ${err.message}`;
+        }
+      }
+    }
+
+    function mountInlineWidgets() {
+      document.querySelectorAll("[data-fb-section]").forEach((host) => {
+        if (host.querySelector(":scope > .fb-mount")) return;
+        const wrap = document.createElement("div");
+        wrap.className = "fb-mount";
+        host.appendChild(wrap);
+      });
+    }
+
+    function renderAllFeedbackWidgets() {
+      mountInlineWidgets();
+      const openTotal = feedbackItems.filter((i) => i.status === "open").length;
+      const inboxBtn = document.getElementById("inbox-toggle");
+      if (inboxBtn) {
+        inboxBtn.textContent = openTotal > 0 ? `Feedback (${openTotal})` : "Feedback";
+      }
+
+      document.querySelectorAll("[data-fb-section]").forEach((host) => {
+        const sectionId = host.dataset.fbSection;
+        const sectionTitle = host.dataset.fbTitle || sectionId;
+        const tabName = host.dataset.fbTab || "plan";
+        const mount = host.querySelector(":scope > .fb-mount");
+        if (!mount) return;
+
+        const items = feedbackItems.filter((i) => i.section_id === sectionId);
+        const openCount = items.filter((i) => i.status === "open").length;
+        const isOpen = openDrawers.has(sectionId);
+
+        let triggerClass = "fb-trigger";
+        let label = "+ Feedback";
+        if (openCount > 0) {
+          triggerClass += " has-open";
+          label = `${openCount} open`;
+        } else if (items.length > 0) {
+          triggerClass += " has-addressed";
+          label = `${items.length} addressed`;
+        }
+
+        mount.innerHTML = `
+          <button class="${triggerClass}" type="button">${label}</button>
+          <div class="fb-inline-drawer ${isOpen ? "open" : ""}">
+            <div class="fb-thread">
+              ${items.map((item) => `
+                <div class="fb-item">
+                  <div class="fb-item-head">
+                    <span>${escapeHtml(item.author)} · ${formatTime(item.created_at)}</span>
+                    <span>
+                      <span class="status-pill ${item.status === "addressed" ? "status-exceeds" : "status-gap"}">${escapeHtml(item.status)}</span>
+                      <button class="fb-del-btn" data-del="${escapeHtml(item.id)}" type="button" title="Delete note">×</button>
+                    </span>
+                  </div>
+                  <p class="fb-item-body">${escapeHtml(item.body)}</p>
+                  ${item.agent_reply ? `<div class="fb-agent-reply"><strong>Agent update:</strong>\n${escapeHtml(item.agent_reply)}</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+            <form class="fb-composer">
+              <textarea class="fb-textarea" placeholder="Leave inline feedback on “${escapeHtml(sectionTitle)}”…" required></textarea>
+              <div class="fb-actions">
+                <p class="fb-error"></p>
+                <button class="fb-submit" type="submit">Post Feedback</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        const triggerBtn = mount.querySelector(".fb-trigger");
+        const drawer = mount.querySelector(".fb-inline-drawer");
+        triggerBtn.addEventListener("click", () => {
+          if (openDrawers.has(sectionId)) {
+            openDrawers.delete(sectionId);
+            drawer.classList.remove("open");
+          } else {
+            openDrawers.add(sectionId);
+            drawer.classList.add("open");
+            const ta = drawer.querySelector(".fb-textarea");
+            if (ta) ta.focus();
+          }
+        });
+
+        mount.querySelectorAll(".fb-del-btn").forEach((delBtn) => {
+          delBtn.addEventListener("click", async () => {
+            const id = delBtn.dataset.del;
+            const res = await fetch(`${FEEDBACK_API}/${encodeURIComponent(id)}`, { method: "DELETE" });
+            if (res.ok) await loadFeedback();
+          });
+        });
+
+        const form = mount.querySelector(".fb-composer");
+        form.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const ta = form.querySelector(".fb-textarea");
+          const btn = form.querySelector(".fb-submit");
+          const errEl = form.querySelector(".fb-error");
+          const text = ta.value.trim();
+          if (!text) return;
+          btn.disabled = true;
+          errEl.textContent = "";
+          try {
+            const res = await fetch(FEEDBACK_API, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                section_id: sectionId,
+                section_title: sectionTitle,
+                tab: tabName,
+                author: "Ryan",
+                body: text
+              })
+            });
+            if (!res.ok) {
+              const errData = await res.json().catch(() => ({}));
+              throw new Error(errData.error || `HTTP ${res.status}`);
+            }
+            ta.value = "";
+            openDrawers.add(sectionId);
+            await loadFeedback();
+          } catch (err) {
+            errEl.textContent = `Save failed: ${err.message}`;
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    function renderInbox() {
+      const list = document.getElementById("inbox-list");
+      if (!list) return;
+      if (!feedbackItems.length) {
+        list.innerHTML = `<p style="color:var(--muted);font-size:13px;">No feedback notes yet. Click <strong>+ Feedback</strong> on any section, phase card, or diff row to add one.</p>`;
+        return;
+      }
+      list.innerHTML = feedbackItems.slice().reverse().map((item) => `
+        <button class="inbox-jump" data-jump-sec="${escapeHtml(item.section_id)}" data-jump-tab="${escapeHtml(item.tab)}" type="button">
+          <div class="inbox-sec">${escapeHtml(item.section_title)} · ${escapeHtml(item.status)}</div>
+          <div style="font-size:13px;color:var(--text);white-space:pre-wrap;">${escapeHtml(item.body)}</div>
+          ${item.agent_reply ? `<div class="fb-agent-reply">${escapeHtml(item.agent_reply)}</div>` : ""}
+        </button>
+      `).join("");
+
+      list.querySelectorAll(".inbox-jump").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sec = btn.dataset.jumpSec;
+          const tab = btn.dataset.jumpTab || "plan";
+          closeInbox();
+          setTab(tab, true);
+          openDrawers.add(sec);
+          renderAllFeedbackWidgets();
+          const el = document.querySelector(`[data-fb-section="${CSS.escape(sec)}"]`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+    }
+
+    const inboxBackdrop = document.getElementById("inbox-backdrop");
+    const inboxPanel = document.getElementById("inbox-panel");
+    function openInbox() {
+      inboxBackdrop.classList.add("open");
+      inboxPanel.classList.add("open");
+      loadFeedback();
+    }
+    function closeInbox() {
+      inboxBackdrop.classList.remove("open");
+      inboxPanel.classList.remove("open");
+    }
+    document.getElementById("inbox-toggle").addEventListener("click", openInbox);
+    document.getElementById("inbox-close").addEventListener("click", closeInbox);
+    document.getElementById("inbox-refresh").addEventListener("click", loadFeedback);
+    inboxBackdrop.addEventListener("click", closeInbox);
+
+    const origRender = render;
+    render = function () {
+      origRender();
+      renderAllFeedbackWidgets();
+    };
+
+    loadFeedback();
       });
     });
 
     searchInput.addEventListener("input", (e) => {
       query = e.target.value;
       render();
+
+    /* ---- Live SQLite-backed Inline Feedback ---- */
+    const FEEDBACK_API = "https://feedback.relay.stare.network/api/feedback";
+    let feedbackItems = [];
+    const openDrawers = new Set();
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts * 1000);
+      return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function loadFeedback() {
+      const statusEl = document.getElementById("inbox-status");
+      try {
+        const res = await fetch(FEEDBACK_API, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        feedbackItems = Array.isArray(data.items) ? data.items : [];
+        if (statusEl) {
+          const openCount = feedbackItems.filter((i) => i.status === "open").length;
+          statusEl.textContent = `${feedbackItems.length} total · ${openCount} open`;
+        }
+        renderAllFeedbackWidgets();
+        renderInbox();
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `Feedback backend unavailable: ${err.message}`;
+        }
+      }
+    }
+
+    function mountInlineWidgets() {
+      document.querySelectorAll("[data-fb-section]").forEach((host) => {
+        if (host.querySelector(":scope > .fb-mount")) return;
+        const wrap = document.createElement("div");
+        wrap.className = "fb-mount";
+        host.appendChild(wrap);
+      });
+    }
+
+    function renderAllFeedbackWidgets() {
+      mountInlineWidgets();
+      const openTotal = feedbackItems.filter((i) => i.status === "open").length;
+      const inboxBtn = document.getElementById("inbox-toggle");
+      if (inboxBtn) {
+        inboxBtn.textContent = openTotal > 0 ? `Feedback (${openTotal})` : "Feedback";
+      }
+
+      document.querySelectorAll("[data-fb-section]").forEach((host) => {
+        const sectionId = host.dataset.fbSection;
+        const sectionTitle = host.dataset.fbTitle || sectionId;
+        const tabName = host.dataset.fbTab || "plan";
+        const mount = host.querySelector(":scope > .fb-mount");
+        if (!mount) return;
+
+        const items = feedbackItems.filter((i) => i.section_id === sectionId);
+        const openCount = items.filter((i) => i.status === "open").length;
+        const isOpen = openDrawers.has(sectionId);
+
+        let triggerClass = "fb-trigger";
+        let label = "+ Feedback";
+        if (openCount > 0) {
+          triggerClass += " has-open";
+          label = `${openCount} open`;
+        } else if (items.length > 0) {
+          triggerClass += " has-addressed";
+          label = `${items.length} addressed`;
+        }
+
+        mount.innerHTML = `
+          <button class="${triggerClass}" type="button">${label}</button>
+          <div class="fb-inline-drawer ${isOpen ? "open" : ""}">
+            <div class="fb-thread">
+              ${items.map((item) => `
+                <div class="fb-item">
+                  <div class="fb-item-head">
+                    <span>${escapeHtml(item.author)} · ${formatTime(item.created_at)}</span>
+                    <span>
+                      <span class="status-pill ${item.status === "addressed" ? "status-exceeds" : "status-gap"}">${escapeHtml(item.status)}</span>
+                      <button class="fb-del-btn" data-del="${escapeHtml(item.id)}" type="button" title="Delete note">×</button>
+                    </span>
+                  </div>
+                  <p class="fb-item-body">${escapeHtml(item.body)}</p>
+                  ${item.agent_reply ? `<div class="fb-agent-reply"><strong>Agent update:</strong>\n${escapeHtml(item.agent_reply)}</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+            <form class="fb-composer">
+              <textarea class="fb-textarea" placeholder="Leave inline feedback on “${escapeHtml(sectionTitle)}”…" required></textarea>
+              <div class="fb-actions">
+                <p class="fb-error"></p>
+                <button class="fb-submit" type="submit">Post Feedback</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        const triggerBtn = mount.querySelector(".fb-trigger");
+        const drawer = mount.querySelector(".fb-inline-drawer");
+        triggerBtn.addEventListener("click", () => {
+          if (openDrawers.has(sectionId)) {
+            openDrawers.delete(sectionId);
+            drawer.classList.remove("open");
+          } else {
+            openDrawers.add(sectionId);
+            drawer.classList.add("open");
+            const ta = drawer.querySelector(".fb-textarea");
+            if (ta) ta.focus();
+          }
+        });
+
+        mount.querySelectorAll(".fb-del-btn").forEach((delBtn) => {
+          delBtn.addEventListener("click", async () => {
+            const id = delBtn.dataset.del;
+            const res = await fetch(`${FEEDBACK_API}/${encodeURIComponent(id)}`, { method: "DELETE" });
+            if (res.ok) await loadFeedback();
+          });
+        });
+
+        const form = mount.querySelector(".fb-composer");
+        form.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const ta = form.querySelector(".fb-textarea");
+          const btn = form.querySelector(".fb-submit");
+          const errEl = form.querySelector(".fb-error");
+          const text = ta.value.trim();
+          if (!text) return;
+          btn.disabled = true;
+          errEl.textContent = "";
+          try {
+            const res = await fetch(FEEDBACK_API, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                section_id: sectionId,
+                section_title: sectionTitle,
+                tab: tabName,
+                author: "Ryan",
+                body: text
+              })
+            });
+            if (!res.ok) {
+              const errData = await res.json().catch(() => ({}));
+              throw new Error(errData.error || `HTTP ${res.status}`);
+            }
+            ta.value = "";
+            openDrawers.add(sectionId);
+            await loadFeedback();
+          } catch (err) {
+            errEl.textContent = `Save failed: ${err.message}`;
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    function renderInbox() {
+      const list = document.getElementById("inbox-list");
+      if (!list) return;
+      if (!feedbackItems.length) {
+        list.innerHTML = `<p style="color:var(--muted);font-size:13px;">No feedback notes yet. Click <strong>+ Feedback</strong> on any section, phase card, or diff row to add one.</p>`;
+        return;
+      }
+      list.innerHTML = feedbackItems.slice().reverse().map((item) => `
+        <button class="inbox-jump" data-jump-sec="${escapeHtml(item.section_id)}" data-jump-tab="${escapeHtml(item.tab)}" type="button">
+          <div class="inbox-sec">${escapeHtml(item.section_title)} · ${escapeHtml(item.status)}</div>
+          <div style="font-size:13px;color:var(--text);white-space:pre-wrap;">${escapeHtml(item.body)}</div>
+          ${item.agent_reply ? `<div class="fb-agent-reply">${escapeHtml(item.agent_reply)}</div>` : ""}
+        </button>
+      `).join("");
+
+      list.querySelectorAll(".inbox-jump").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sec = btn.dataset.jumpSec;
+          const tab = btn.dataset.jumpTab || "plan";
+          closeInbox();
+          setTab(tab, true);
+          openDrawers.add(sec);
+          renderAllFeedbackWidgets();
+          const el = document.querySelector(`[data-fb-section="${CSS.escape(sec)}"]`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+    }
+
+    const inboxBackdrop = document.getElementById("inbox-backdrop");
+    const inboxPanel = document.getElementById("inbox-panel");
+    function openInbox() {
+      inboxBackdrop.classList.add("open");
+      inboxPanel.classList.add("open");
+      loadFeedback();
+    }
+    function closeInbox() {
+      inboxBackdrop.classList.remove("open");
+      inboxPanel.classList.remove("open");
+    }
+    document.getElementById("inbox-toggle").addEventListener("click", openInbox);
+    document.getElementById("inbox-close").addEventListener("click", closeInbox);
+    document.getElementById("inbox-refresh").addEventListener("click", loadFeedback);
+    inboxBackdrop.addEventListener("click", closeInbox);
+
+    const origRender = render;
+    render = function () {
+      origRender();
+      renderAllFeedbackWidgets();
+    };
+
+    loadFeedback();
     });
 
     const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
@@ -1092,6 +1764,224 @@
     }
 
     render();
+
+    /* ---- Live SQLite-backed Inline Feedback ---- */
+    const FEEDBACK_API = "https://feedback.relay.stare.network/api/feedback";
+    let feedbackItems = [];
+    const openDrawers = new Set();
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts * 1000);
+      return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function loadFeedback() {
+      const statusEl = document.getElementById("inbox-status");
+      try {
+        const res = await fetch(FEEDBACK_API, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        feedbackItems = Array.isArray(data.items) ? data.items : [];
+        if (statusEl) {
+          const openCount = feedbackItems.filter((i) => i.status === "open").length;
+          statusEl.textContent = `${feedbackItems.length} total · ${openCount} open`;
+        }
+        renderAllFeedbackWidgets();
+        renderInbox();
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `Feedback backend unavailable: ${err.message}`;
+        }
+      }
+    }
+
+    function mountInlineWidgets() {
+      document.querySelectorAll("[data-fb-section]").forEach((host) => {
+        if (host.querySelector(":scope > .fb-mount")) return;
+        const wrap = document.createElement("div");
+        wrap.className = "fb-mount";
+        host.appendChild(wrap);
+      });
+    }
+
+    function renderAllFeedbackWidgets() {
+      mountInlineWidgets();
+      const openTotal = feedbackItems.filter((i) => i.status === "open").length;
+      const inboxBtn = document.getElementById("inbox-toggle");
+      if (inboxBtn) {
+        inboxBtn.textContent = openTotal > 0 ? `Feedback (${openTotal})` : "Feedback";
+      }
+
+      document.querySelectorAll("[data-fb-section]").forEach((host) => {
+        const sectionId = host.dataset.fbSection;
+        const sectionTitle = host.dataset.fbTitle || sectionId;
+        const tabName = host.dataset.fbTab || "plan";
+        const mount = host.querySelector(":scope > .fb-mount");
+        if (!mount) return;
+
+        const items = feedbackItems.filter((i) => i.section_id === sectionId);
+        const openCount = items.filter((i) => i.status === "open").length;
+        const isOpen = openDrawers.has(sectionId);
+
+        let triggerClass = "fb-trigger";
+        let label = "+ Feedback";
+        if (openCount > 0) {
+          triggerClass += " has-open";
+          label = `${openCount} open`;
+        } else if (items.length > 0) {
+          triggerClass += " has-addressed";
+          label = `${items.length} addressed`;
+        }
+
+        mount.innerHTML = `
+          <button class="${triggerClass}" type="button">${label}</button>
+          <div class="fb-inline-drawer ${isOpen ? "open" : ""}">
+            <div class="fb-thread">
+              ${items.map((item) => `
+                <div class="fb-item">
+                  <div class="fb-item-head">
+                    <span>${escapeHtml(item.author)} · ${formatTime(item.created_at)}</span>
+                    <span>
+                      <span class="status-pill ${item.status === "addressed" ? "status-exceeds" : "status-gap"}">${escapeHtml(item.status)}</span>
+                      <button class="fb-del-btn" data-del="${escapeHtml(item.id)}" type="button" title="Delete note">×</button>
+                    </span>
+                  </div>
+                  <p class="fb-item-body">${escapeHtml(item.body)}</p>
+                  ${item.agent_reply ? `<div class="fb-agent-reply"><strong>Agent update:</strong>\n${escapeHtml(item.agent_reply)}</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+            <form class="fb-composer">
+              <textarea class="fb-textarea" placeholder="Leave inline feedback on “${escapeHtml(sectionTitle)}”…" required></textarea>
+              <div class="fb-actions">
+                <p class="fb-error"></p>
+                <button class="fb-submit" type="submit">Post Feedback</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        const triggerBtn = mount.querySelector(".fb-trigger");
+        const drawer = mount.querySelector(".fb-inline-drawer");
+        triggerBtn.addEventListener("click", () => {
+          if (openDrawers.has(sectionId)) {
+            openDrawers.delete(sectionId);
+            drawer.classList.remove("open");
+          } else {
+            openDrawers.add(sectionId);
+            drawer.classList.add("open");
+            const ta = drawer.querySelector(".fb-textarea");
+            if (ta) ta.focus();
+          }
+        });
+
+        mount.querySelectorAll(".fb-del-btn").forEach((delBtn) => {
+          delBtn.addEventListener("click", async () => {
+            const id = delBtn.dataset.del;
+            const res = await fetch(`${FEEDBACK_API}/${encodeURIComponent(id)}`, { method: "DELETE" });
+            if (res.ok) await loadFeedback();
+          });
+        });
+
+        const form = mount.querySelector(".fb-composer");
+        form.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const ta = form.querySelector(".fb-textarea");
+          const btn = form.querySelector(".fb-submit");
+          const errEl = form.querySelector(".fb-error");
+          const text = ta.value.trim();
+          if (!text) return;
+          btn.disabled = true;
+          errEl.textContent = "";
+          try {
+            const res = await fetch(FEEDBACK_API, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                section_id: sectionId,
+                section_title: sectionTitle,
+                tab: tabName,
+                author: "Ryan",
+                body: text
+              })
+            });
+            if (!res.ok) {
+              const errData = await res.json().catch(() => ({}));
+              throw new Error(errData.error || `HTTP ${res.status}`);
+            }
+            ta.value = "";
+            openDrawers.add(sectionId);
+            await loadFeedback();
+          } catch (err) {
+            errEl.textContent = `Save failed: ${err.message}`;
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    function renderInbox() {
+      const list = document.getElementById("inbox-list");
+      if (!list) return;
+      if (!feedbackItems.length) {
+        list.innerHTML = `<p style="color:var(--muted);font-size:13px;">No feedback notes yet. Click <strong>+ Feedback</strong> on any section, phase card, or diff row to add one.</p>`;
+        return;
+      }
+      list.innerHTML = feedbackItems.slice().reverse().map((item) => `
+        <button class="inbox-jump" data-jump-sec="${escapeHtml(item.section_id)}" data-jump-tab="${escapeHtml(item.tab)}" type="button">
+          <div class="inbox-sec">${escapeHtml(item.section_title)} · ${escapeHtml(item.status)}</div>
+          <div style="font-size:13px;color:var(--text);white-space:pre-wrap;">${escapeHtml(item.body)}</div>
+          ${item.agent_reply ? `<div class="fb-agent-reply">${escapeHtml(item.agent_reply)}</div>` : ""}
+        </button>
+      `).join("");
+
+      list.querySelectorAll(".inbox-jump").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sec = btn.dataset.jumpSec;
+          const tab = btn.dataset.jumpTab || "plan";
+          closeInbox();
+          setTab(tab, true);
+          openDrawers.add(sec);
+          renderAllFeedbackWidgets();
+          const el = document.querySelector(`[data-fb-section="${CSS.escape(sec)}"]`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+    }
+
+    const inboxBackdrop = document.getElementById("inbox-backdrop");
+    const inboxPanel = document.getElementById("inbox-panel");
+    function openInbox() {
+      inboxBackdrop.classList.add("open");
+      inboxPanel.classList.add("open");
+      loadFeedback();
+    }
+    function closeInbox() {
+      inboxBackdrop.classList.remove("open");
+      inboxPanel.classList.remove("open");
+    }
+    document.getElementById("inbox-toggle").addEventListener("click", openInbox);
+    document.getElementById("inbox-close").addEventListener("click", closeInbox);
+    document.getElementById("inbox-refresh").addEventListener("click", loadFeedback);
+    inboxBackdrop.addEventListener("click", closeInbox);
+
+    const origRender = render;
+    render = function () {
+      origRender();
+      renderAllFeedbackWidgets();
+    };
+
+    loadFeedback();
   </script>
 </body>
 </html>
