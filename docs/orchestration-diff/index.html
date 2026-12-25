@@ -928,7 +928,7 @@
                 </td>
                 <td>Android, iOS, JVM, Wasm, JS · Typed Strategy Graph DSL (<code>strategy&lt;In, Out&gt;</code>)</td>
                 <td><strong>Full state-machine persistence</strong> across mobile kills; <code>RollbackToolRegistry</code> reversing tool side effects; native <strong>A2A + MCP</strong>; mid-strategy model/tool switching; edge history compression; OpenTelemetry / Langfuse / Weave.</td>
-                <td>No shared multi-swarm board with fenced task leases, no best-of-N Battle Mode in git worktrees, no deterministic A–M PolicyGuardian fastpath or dual witness gates.</td>
+                <td><strong>Koog itself</strong> lacks a shared multi-swarm board with fenced task leases (which Jetski’s modified branch provides via its public/ABB message board, and KT provides via <code>BoardStore</code>), plus no best-of-N Battle Mode in git worktrees, deterministic A–M PolicyGuardian fastpath, or dual witness gates.</td>
               </tr>
               <tr>
                 <td>
@@ -961,8 +961,12 @@
             <p>Pair Jetski’s irreversibility guard with Koog’s <code>RollbackToolRegistry</code> and full state-machine checkpointing (board cursor + active lease fence + plan node) so killed Android workers resume at the exact node.</p>
           </div>
           <div class="gap-card">
-            <h3>Koog &amp; Embabel → A2A Bridge</h3>
-            <p>Expose <code>BoardStore</code> leased tasks over the <strong>Agent2Agent (A2A)</strong> protocol alongside MCP so external Koog, Embabel, and ADK agents can claim and settle tasks on our shared board.</p>
+            <h3>Koog &amp; Embabel → Agent-as-Server + Private A2A</h3>
+            <p><strong>Dual-plane topology:</strong> Any agent/swarm can advertise itself as a standalone server via a JWS-signed <code>/.well-known/agent-card.json</code> (opaque execution, public skills, SSE/JSON-RPC), while <strong>private A2A</strong> uses <em>Authenticated Extended Cards</em> over mTLS/scoped tokens for internal peer-to-peer and inter-swarm delegation over <code>BoardStore</code>.</p>
+          </div>
+          <div class="gap-card">
+            <h3>UCP (Universal Commerce Protocol) Optimization</h3>
+            <p>Optimize orchestration for Google + Shopify’s <strong>UCP</strong> (<code>dev.ucp.shopping</code>: Base Shopping → Capabilities [Catalog/Checkout/Order/Identity] → Extensions, advertised at <code>/.well-known/ucp-config.json</code> over REST/MCP/A2A + <strong>AP2</strong> payments): bind checkout/order steps to fenced idempotent <code>BoardTask</code> leases, mark AP2 payment settlement irreversible under <code>PolicyGuardian</code> + <code>WitnessGateEngine</code>, and co-publish <code>ucp-config.json</code> with <code>agent-card.json</code>.</p>
           </div>
           <div class="gap-card">
             <h3>Android Stack → Typed Tools &amp; Hybrid Tiers</h3>
@@ -1008,13 +1012,13 @@
               <li><code>@AppFunctionDeclaration</code> tool bindings, <code>WorkManager</code> <code>CoroutineWorker</code> with <code>onStopped()</code> lease drain, encrypted DataStore state.</li>
             </ul>
           </div>
-          <div class="phase-card" data-fb-section="plan-phase-4" data-fb-title="Phase 4: Worktrees, Battle Mode & A2A" data-fb-tab="plan">
+          <div class="phase-card" data-fb-section="plan-phase-4" data-fb-title="Phase 4: Worktrees, Battle Mode, Agent-as-Server & UCP" data-fb-tab="plan">
             <div class="phase-kicker">Phase 4 · jvmMain &amp; Interop</div>
-            <h3>Worktrees, Battle Mode &amp; A2A</h3>
+            <h3>Worktrees, Battle Mode, Agent-as-Server &amp; UCP</h3>
             <ul>
               <li>Implement <code>WorktreeManager</code> and <code>BattleRunner</code> on <code>jvmMain</code> (gracefully gated off on Android where no git CLI exists).</li>
-              <li>Add A2A task bridge and Ktor MCP client so Jetski Go, KT Python, and Kotlin/Android agents collaborate on one board.</li>
-              <li>Verify with KMP <code>runTest</code> suites + real physical Android device / LimRun instrumented tests (never local emulator).</li>
+              <li>Add public <strong>Agent-as-Server</strong> (<code>/.well-known/agent-card.json</code> + <code>/.well-known/ucp-config.json</code>), <strong>private A2A</strong> (Authenticated Extended Cards + mTLS), Ktor MCP client, and UCP/AP2 fenced checkout &amp; witness-gate adapters.</li>
+              <li><strong>Updated Android test policy:</strong> KMP <code>runTest</code> suites + (1) physical Android devices via ADB, (2) alternate cloud Android providers (Firebase Test Lab, AWS Device Farm, Genymotion Cloud, BrowserStack, or renewed LimRun), or (3) headless emulators only when the Mac is unattended (not actively used by a human).</li>
             </ul>
           </div>
         </div>
