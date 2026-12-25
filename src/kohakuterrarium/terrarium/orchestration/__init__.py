@@ -1,0 +1,91 @@
+"""Generic orchestration primitives: git worktrees, Battle Mode, witness gates, rollback, and admin controls."""
+
+from kohakuterrarium.terrarium.orchestration.admin import (
+    RESERVED_MODEL_TIERS,
+    AdminControls,
+    GatewayPolicy,
+    GovernanceAuditEntry,
+    ModelTier,
+    TieredModelConfig,
+    parse_model_tier,
+    resolve_model_tier,
+)
+from kohakuterrarium.terrarium.orchestration.battle import (
+    ArmStatus,
+    BattleArmSpec,
+    BattleArmState,
+    BattleConfig,
+    BattleEndType,
+    BattleOutcome,
+    BattleRunner,
+)
+from kohakuterrarium.terrarium.orchestration.checkpoint import (
+    OrchestratorCheckpoint,
+    RecordedMutation,
+    RollbackToolRegistry,
+)
+from kohakuterrarium.terrarium.orchestration.gates import (
+    DualGateResult,
+    GateAttestation,
+    GateDecision,
+    HandbackStep,
+    HandoffStep,
+    PlanExecutor,
+    PlanMode,
+    PlanState,
+    ReviewStep,
+    ReviewVerdict,
+    WitnessGateEngine,
+)
+from kohakuterrarium.terrarium.orchestration.models import (
+    AdminOverrideError,
+    OrchestrationError,
+    OwnershipError,
+    WorkspaceMode,
+)
+from kohakuterrarium.terrarium.orchestration.worktree import (
+    MergeResult,
+    MergeStrategy,
+    WorktreeHandle,
+    WorktreeManager,
+)
+
+__all__ = [
+    "AdminControls",
+    "AdminOverrideError",
+    "ArmStatus",
+    "BattleArmSpec",
+    "BattleArmState",
+    "BattleConfig",
+    "BattleEndType",
+    "BattleOutcome",
+    "BattleRunner",
+    "DualGateResult",
+    "GateAttestation",
+    "GateDecision",
+    "GatewayPolicy",
+    "GovernanceAuditEntry",
+    "HandbackStep",
+    "HandoffStep",
+    "MergeResult",
+    "MergeStrategy",
+    "ModelTier",
+    "OrchestrationError",
+    "OrchestratorCheckpoint",
+    "OwnershipError",
+    "PlanExecutor",
+    "PlanMode",
+    "PlanState",
+    "RESERVED_MODEL_TIERS",
+    "RecordedMutation",
+    "ReviewStep",
+    "ReviewVerdict",
+    "RollbackToolRegistry",
+    "TieredModelConfig",
+    "WitnessGateEngine",
+    "WorkspaceMode",
+    "WorktreeHandle",
+    "WorktreeManager",
+    "parse_model_tier",
+    "resolve_model_tier",
+]

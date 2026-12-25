@@ -32,6 +32,7 @@ from kohakuterrarium.compose.agent import (
     factory,
     step,
 )
+from kohakuterrarium.compose.battle import Battle, battle
 from kohakuterrarium.compose.core import (
     BaseRunnable,
     Each,
@@ -56,6 +57,7 @@ __all__ = [
     "AgentFactory",
     "AgentRunnable",
     "BaseRunnable",
+    "Battle",
     "CreatureStep",
     "Each",
     "FailsWhen",
@@ -76,6 +78,7 @@ __all__ = [
     "Until",
     "Within",
     "agent",
+    "battle",
     "factory",
     "first",
     "pure",
