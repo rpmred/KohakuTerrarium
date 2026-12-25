@@ -13,6 +13,11 @@ from kohakuterrarium.builtins.plugins.policy_guardian.fastpath import (
     has_user_constraint_tamper,
     prefilter_severity,
 )
+from kohakuterrarium.builtins.plugins.policy_guardian.judge import (
+    JUDGE_SYSTEM_PROMPT,
+    make_llm_judge,
+    parse_judge_verdict,
+)
 from kohakuterrarium.builtins.plugins.policy_guardian.plugin import (
     DEFAULT_FAIL_CLOSED_BUDGET,
     GuardVerdict,
@@ -24,6 +29,7 @@ __all__ = [
     "DeterministicFastpath",
     "FastpathVerdict",
     "GuardVerdict",
+    "JUDGE_SYSTEM_PROMPT",
     "PolicyGuardianPlugin",
     "RiskSignal",
     "ShellClass",
@@ -33,5 +39,7 @@ __all__ = [
     "has_dot_dot_segment",
     "has_downloaded_code_exec",
     "has_user_constraint_tamper",
+    "make_llm_judge",
+    "parse_judge_verdict",
     "prefilter_severity",
 ]

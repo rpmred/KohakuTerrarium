@@ -74,6 +74,7 @@ from kohakuterrarium.api.routes import lab_clients as lab_clients_route
 from kohakuterrarium.api.routes import lab_status as lab_status_route
 from kohakuterrarium.api.routes import metrics as metrics_route
 from kohakuterrarium.api.routes import nodes as nodes_route
+from kohakuterrarium.api.routes import orchestration as orchestration_route
 from kohakuterrarium.api.routes import own_node
 from kohakuterrarium.api.link.routes import router as link_router
 from kohakuterrarium.api.routes import setup as setup_route
@@ -475,6 +476,15 @@ def create_app(
     # mounting the route is enough to start collecting data.
     app.include_router(metrics_route.router, prefix="/api/metrics", tags=["metrics"])
     app.include_router(jobs_route.router, prefix="/api/jobs", tags=["jobs"])
+    app.include_router(
+        orchestration_route.router,
+        prefix="/api/orchestration",
+        tags=["orchestration"],
+    )
+    app.include_router(
+        orchestration_route.well_known_router,
+        tags=["orchestration"],
+    )
     # /api/nodes: 404 while no workers may connect.
     app.include_router(nodes_route.router, prefix="/api/nodes", tags=["nodes"])
 

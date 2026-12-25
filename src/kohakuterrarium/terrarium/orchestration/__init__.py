@@ -1,5 +1,11 @@
 """Jetski-grade multi-swarm orchestration substrate for KohakuTerrarium."""
 
+from kohakuterrarium.terrarium.orchestration.abb_store import (
+    DEFAULT_ABB_URL,
+    AbbBoardStore,
+    AbbState,
+    choose_board_backend,
+)
 from kohakuterrarium.terrarium.orchestration.admin import (
     RESERVED_MODEL_TIERS,
     AdminControls,
@@ -22,6 +28,11 @@ from kohakuterrarium.terrarium.orchestration.battle import (
 from kohakuterrarium.terrarium.orchestration.board import (
     FileBoardStore,
     MemoryBoardStore,
+)
+from kohakuterrarium.terrarium.orchestration.checkpoint import (
+    OrchestratorCheckpoint,
+    RecordedMutation,
+    RollbackToolRegistry,
 )
 from kohakuterrarium.terrarium.orchestration.gates import (
     DualGateResult,
@@ -65,6 +76,14 @@ from kohakuterrarium.terrarium.orchestration.models import (
     slugify_channel,
     validate_worker_name,
 )
+from kohakuterrarium.terrarium.orchestration.server_protocol import (
+    AgentCard,
+    AgentSkill,
+    UcpCheckoutOrchestrator,
+    UcpCheckoutSession,
+    UcpManifest,
+    verify_signed_card,
+)
 from kohakuterrarium.terrarium.orchestration.swarm import (
     StandingMemberRunner,
     SwarmManager,
@@ -87,8 +106,12 @@ from kohakuterrarium.terrarium.orchestration.worktree import (
 )
 
 __all__ = [
+    "AbbBoardStore",
+    "AbbState",
     "AdminControls",
     "AdminOverrideError",
+    "AgentCard",
+    "AgentSkill",
     "ArmStatus",
     "BattleArmSpec",
     "BattleArmState",
@@ -105,6 +128,7 @@ __all__ = [
     "BoardReadTool",
     "BoardTask",
     "BoardTaskTool",
+    "DEFAULT_ABB_URL",
     "DEFAULT_LEASE_TTL_S",
     "DEFAULT_MAX_TASK_FAILURES",
     "DEFAULT_RATE_LIMIT_PER_MIN",
@@ -129,6 +153,7 @@ __all__ = [
     "MessageKind",
     "ModelTier",
     "OrchestrationError",
+    "OrchestratorCheckpoint",
     "OwnershipError",
     "PlanExecutor",
     "PlanMode",
@@ -136,8 +161,10 @@ __all__ = [
     "RESERVED_MEMBER_NAMES",
     "RESERVED_MODEL_TIERS",
     "RateLimiter",
+    "RecordedMutation",
     "ReviewStep",
     "ReviewVerdict",
+    "RollbackToolRegistry",
     "StandingMemberRunner",
     "SwarmManageTool",
     "SwarmManager",
@@ -146,14 +173,19 @@ __all__ = [
     "TaskNotReadyError",
     "TaskState",
     "TieredModelConfig",
+    "UcpCheckoutOrchestrator",
+    "UcpCheckoutSession",
+    "UcpManifest",
     "WitnessGateEngine",
     "WorkspaceMode",
     "WorktreeHandle",
     "WorktreeManager",
+    "choose_board_backend",
     "extract_mentions",
     "orchestration_tools",
     "parse_model_tier",
     "resolve_model_tier",
     "slugify_channel",
     "validate_worker_name",
+    "verify_signed_card",
 ]

@@ -247,6 +247,36 @@ class AdminControls:
     def audit_log(self) -> list[GovernanceAuditEntry]:
         return list(self._audit_log)
 
+    def apply_to_llm_config(
+        self,
+        config: dict[str, Any],
+        *,
+        requested_tier: str = "",
+        parent_tier: ModelTier = ModelTier.UNSPECIFIED,
+    ) -> dict[str, Any]:
+        """Apply enterprise gateway pinning, mTLS certs, and tiered models to an LLM config."""
+        merged = dict(config)
+        if self.gateway.enabled:
+            if self.gateway.base_url:
+                merged["base_url"] = self.gateway.base_url
+            if self.gateway.custom_headers:
+                headers = dict(merged.get("extra_headers") or {})
+                headers.update(self.gateway.custom_headers)
+                merged["extra_headers"] = headers
+            if self.gateway.ca_cert_path:
+                merged["ca_cert_path"] = self.gateway.ca_cert_path
+            if self.gateway.client_cert_path:
+                merged["client_cert_path"] = self.gateway.client_cert_path
+                merged["client_key_path"] = self.gateway.client_key_path
+        if self.admin_file_sets_models and requested_tier:
+            _tier, model_id = resolve_model_tier(
+                requested_tier,
+                parent_tier=parent_tier,
+                tiered_config=self.tiered_models,
+            )
+            merged["model"] = model_id
+        return merged
+
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> AdminControls:
         agent = data.get("agent_controls") or data
