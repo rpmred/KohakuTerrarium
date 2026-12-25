@@ -40,6 +40,10 @@ def make_llm_judge(llm: Any) -> JudgeCallback:
             {"role": "user", "content": f"Evaluate this action:\n{payload}"},
         ]
         try:
+            if hasattr(llm, "chat_complete") and callable(llm.chat_complete):
+                resp = await llm.chat_complete(messages)
+                content = getattr(resp, "content", resp)
+                return parse_judge_verdict(str(content or ""))
             if hasattr(llm, "generate") and callable(llm.generate):
                 resp = await llm.generate(messages)
                 content = getattr(resp, "content", resp)

@@ -89,6 +89,33 @@ def clone_agent_history(source_agent: Any, target_agent: Any) -> int:
     dst_ctrl = getattr(target_agent, "controller", None)
     if src_ctrl is None or dst_ctrl is None:
         return 0
+    src_conv = getattr(src_ctrl, "conversation", None)
+    dst_conv = getattr(dst_ctrl, "conversation", None)
+    if (
+        src_conv is not None
+        and dst_conv is not None
+        and callable(getattr(src_conv, "to_messages", None))
+        and callable(getattr(dst_conv, "append", None))
+    ):
+        raw_msgs = [
+            m
+            for m in src_conv.to_messages()
+            if isinstance(m, dict) and m.get("role") != "system"
+        ]
+        if callable(getattr(dst_conv, "clear", None)):
+            dst_conv.clear(keep_system=True)
+        for msg in raw_msgs:
+            role = str(msg.get("role", "user"))
+            content = msg.get("content", "")
+            extras: dict[str, Any] = {}
+            if role == "tool" and msg.get("tool_call_id"):
+                extras["tool_call_id"] = msg["tool_call_id"]
+                if msg.get("name"):
+                    extras["name"] = msg["name"]
+            elif role == "assistant" and msg.get("tool_calls"):
+                extras["tool_calls"] = msg["tool_calls"]
+            dst_conv.append(role, content, **extras)
+        return len(raw_msgs)
     src_msgs = getattr(src_ctrl, "messages", None)
     dst_msgs = getattr(dst_ctrl, "messages", None)
     if not isinstance(src_msgs, list) or not isinstance(dst_msgs, list):
